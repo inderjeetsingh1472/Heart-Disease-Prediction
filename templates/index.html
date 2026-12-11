@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heart Disease Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>Heart Disease Prediction</h1>
+  <p class="note">A student machine learning project. It is not a medical
+    diagnosis. Please see a doctor about any health concern.</p>
+
+  {% if errors %}
+    <div class="box high" role="alert">
+      {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if result %}
+    <div class="box {{ 'high' if result.high else 'low' }}" role="status">
+      <strong>{{ 'Higher' if result.high else 'Lower' }} predicted risk</strong>
+      <div>Model score: {{ result.percent }}%</div>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% for name, (label, low, high, step) in numeric.items() %}
+      <label>{{ label }}
+        <input type="number" name="{{ name }}" min="{{ low }}" max="{{ high }}"
+               step="{{ step }}" value="{{ form.get(name, '') }}" required>
+      </label>
+    {% endfor %}
+    {% for name, (label, choices) in categorical.items() %}
+      <label>{{ label }}
+        <select name="{{ name }}" {% if name not in optional %}required{% endif %}>
+          <option value="">{{ 'Not known' if name in optional else 'Choose…' }}</option>
+          {% for value, text in choices.items() %}
+            <option value="{{ value }}"
+              {% if form.get(name) == value|string %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+    <button type="submit">Predict</button>
+  </form>
+</main>
+</body>
+</html>
